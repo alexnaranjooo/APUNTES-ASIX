@@ -108,8 +108,15 @@ Lo hecho está documentado en [Red real del proyecto](../implementacion-en-proxm
 
 * [ ] Revisar y endurecer las reglas antes de exponer nada
 * [ ] Desplegar los honeypots en la VPS y abrir el túnel VPN desde pfSense
+* [ ] Comprar un dominio y ponerlo en Cloudflare
+* [ ] Publicar la web con Cloudflare Tunnel y el WAF de Cloudflare, con una regla de salida en pfSense solo para `ct-web` y el puerto 443
+* [ ] Leer la IP real de los visitantes de la web desde la cabecera `CF-Connecting-IP` para que los logs sirvan
 * [ ] Monitorizar los primeros ataques reales
 * [ ] Verificar que ningún atacante alcanza las VLANs internas
+
+{% hint style="info" %}
+Los honeypots de SSH, Telnet y el resto de puertos **no van detrás de Cloudflare**: su proxy gratuito solo sirve HTTP y HTTPS, y los honeypots perderían la IP real de los atacantes. Esos puertos se exponen directamente desde la VPS.
+{% endhint %}
 
 ### <mark style="color:$warning;">**Fase 8 — Memoria y presentación**</mark>
 
