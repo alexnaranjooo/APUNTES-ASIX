@@ -12,11 +12,7 @@ Una sola VM, `vm-honeypots`, en la **DMZ (VLAN 10)** ejecuta tres honeypots en c
 
 ## <mark style="color:$warning;">**Qué se despliega**</mark>
 
-| Honeypot | Imagen                 | Qué simula                                                                                           | Puertos                    | Dónde guarda el registro                                |
-| -------- | ---------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------- |
-| Cowrie   | `cowrie/cowrie`        | Servidor SSH y Telnet falso (`srv-prod01`) que acepta casi cualquier contraseña y anota cada comando | 2222 (SSH) y 2223 (Telnet) | `data/cowrie/log/cowrie.json`                           |
-| Dionaea  | `dinotools/dionaea`    | Servicios de red falsos (FTP, SMB, SQL Server y MySQL) que capturan las conexiones y el malware      | 21, 445, 1433 y 3306       | `data/dionaea/log/` y `data/dionaea/lib/dionaea.sqlite` |
-| DVWA     | `vulnerables/web-dvwa` | Aplicación web vulnerable a propósito                                                                | 8080                       | `data/dvwa/log/` (registros de Apache)                  |
+<table><thead><tr><th width="88">Honeypot</th><th width="187">Imagen</th><th width="339">Qué simula</th><th width="253">Puertos</th></tr></thead><tbody><tr><td>Cowrie</td><td><code>cowrie/cowrie</code></td><td>Servidor SSH y Telnet falso (<code>srv-prod01</code>) que acepta casi cualquier contraseña y anota cada comando</td><td><p>· 2222 (SSH) </p><p>· 2223 (Telnet)</p></td></tr><tr><td>Dionaea</td><td><code>dinotools/dionaea</code></td><td>Servicios de red falsos (FTP, SMB, SQL Server y MySQL) que capturan las conexiones y el malware</td><td><p>· 21</p><p>· 445</p><p>· 1433 </p><p>· 3306</p></td></tr><tr><td>DVWA</td><td><code>vulnerables/web-dvwa</code></td><td>Aplicación web vulnerable a propósito</td><td>· 8080</td></tr></tbody></table>
 
 Todas las carpetas de datos cuelgan de `/opt/honeypots` en la VM. Cowrie usa el 2222 y el 2223 para no tocar el SSH real de la VM; en la Fase 7, en la VPS, una redirección del 22 al 2222 lo dejará como un SSH normal para los atacantes. Dionaea no usa el 80, así que no choca con DVWA, que va por el 8080.
 
