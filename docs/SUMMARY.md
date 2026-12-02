@@ -64,4 +64,6 @@
         * [Contenedores ct-db y ct-web](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/contenedores-ct-db-y-ct-web.md)
         * [Base de datos](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/base-de-datos.md)
         * [Copias de seguridad con ct-backup](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/copias-de-seguridad-con-ct-backup.md)
+      * [Honeypots en la DMZ](honeynet/implementacion-en-proxmox/3.-despliegue-real/honeypots-en-la-dmz.md)
+      * [Reglas y pruebas de los honeypots](honeynet/implementacion-en-proxmox/3.-despliegue-real/reglas-y-pruebas-de-los-honeypots.md)
       * [Prueba de punta a punta y problemas](honeynet/implementacion-en-proxmox/3.-despliegue-real/prueba-de-punta-a-punta-y-problemas.md)

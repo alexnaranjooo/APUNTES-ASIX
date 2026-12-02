@@ -14,7 +14,7 @@ Seguimiento del estado de **HoneyNet** fase a fase. Se actualiza a medida que se
 | **F1** | Inventario y Proxmox en los dos PCs                                 | ✅ Hecha     |
 | **F2** | VLANs, switch y pfSense (en VM) + Suricata                          | 🟡 En curso |
 | **F3** | Servicios internos (MariaDB y copias), DNS y DHCP en pfSense, y web | ✅ Hecha     |
-| **F4** | Honeypots: Cowrie, Dionaea, DVWA                                    | ⚪ Pendiente |
+| **F4** | Honeypots: Cowrie, Dionaea, DVWA                                    | ✅ Hecha     |
 | **F5** | Wazuh completo (SIEM)                                               | ⚪ Pendiente |
 | **F6** | Grafana, alertas por Telegram y paneles en la web                   | ⚪ Pendiente |
 | **F7** | Exposición controlada a internet (VPS)                              | ⚪ Pendiente |
@@ -68,7 +68,7 @@ Lo hecho está documentado en [Red real del proyecto](../implementacion-en-proxm
 * [x] Escribir las reglas de firewall de las VLANs de servidores, usuarios y web ([Seguridad](arquitectura-del-software/6.-seguridad.md))
 * [x] DNS Resolver y DHCP por MAC en pfSense, con la zona `honeynet.lan` (sin contenedor de DNS)
 * [x] Reenvío de puertos de la WAN hacia `ct-web`
-* [x] Instalar y activar Suricata con reglas ET Open, en la VLAN Web (la DMZ se añade en la Fase 4) ([Suricata](../implementacion-en-proxmox/3.-despliegue-real/red-con-pfsense/suricata-ids.md))
+* [x] Instalar y activar Suricata con reglas ET Open, en la VLAN Web y en la DMZ ([Suricata](../implementacion-en-proxmox/3.-despliegue-real/red-con-pfsense/suricata-ids.md))
 * [x] Probar el aislamiento entre VLANs (desde la VLAN de Usuarios)
 
 ### <mark style="color:$warning;">**Fase 3 — Servicios internos y web**</mark>
@@ -82,10 +82,13 @@ Lo hecho está documentado en [Red real del proyecto](../implementacion-en-proxm
 
 ### <mark style="color:$warning;">**Fase 4 — Honeypots**</mark>
 
-* [ ] Instalar Docker en la VM de la DMZ
-* [ ] Escribir el archivo de Docker Compose con Cowrie, Dionaea y DVWA
-* [ ] Configurar volúmenes para logs y muestras de malware
-* [ ] Atacar los honeypots desde Kali para comprobar que registran
+Lo hecho está documentado en la página Honeypots en la DMZ, dentro de Despliegue real.
+
+* [x] Instalar Docker en la VM de la DMZ
+* [x] Escribir el archivo de Docker Compose con Cowrie, Dionaea y DVWA
+* [x] Configurar volúmenes para logs y muestras de malware
+* [x] Reglas de pfSense para la DMZ y Suricata en la DMZ
+* [x] Atacar los honeypots y comprobar que registran (desde `vm-cliente`; la prueba con Kali se repite en la Fase 5)
 
 ### <mark style="color:$warning;">**Fase 5 — Wazuh completo (SIEM)**</mark>
 
