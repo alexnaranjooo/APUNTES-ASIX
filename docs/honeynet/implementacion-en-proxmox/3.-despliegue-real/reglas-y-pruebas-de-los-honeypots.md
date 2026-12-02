@@ -29,17 +29,23 @@ ping -c 2 10.0.30.1
 
 Los tres pierden el 100 % de los paquetes, y en _Status → System Logs → Firewall_ aparecen los bloqueos con origen `10.0.10.10`.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `09-reglas-dmz-atk`: las reglas de OPT1DMZ y de OPT4ATK y los tres `ping` fallando.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/09-reglas-a-OPT1DMZ.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/09-reglas-b-OPT4ATK.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/09-reglas-c-pings-fallan.png" alt=""><figcaption></figcaption></figure>
 
 ## **9.&#x20;**<mark style="color:$warning;">**Suricata en la DMZ**</mark>
 
 Suricata se añade como segunda interfaz, `OPT1DMZ`, en modo solo avisar y con `Block Offenders` **desactivado**: si bloqueara las IP de los atacantes, expulsaría a quienes interesa que interactúen con los honeypots. Con las dos interfaces, pfSense usa el 31 % de su memoria y el 2 % de CPU. El detalle está en la página de Suricata (IDS).
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `10-suricata-interfaces`: la lista de interfaces con WEB y DMZ en marcha y el Dashboard de pfSense con la memoria.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/10-regla-temporal-a-formulario.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/10-regla-temporal-b-lista-OPT3USERS.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/10-suricata-a-interfaces.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/10-suricata-b-dashboard-pfsense.png" alt=""><figcaption></figcaption></figure>
 
 ## **10.&#x20;**<mark style="color:$warning;">**Pruebas contra los honeypots**</mark>
 
@@ -65,13 +71,21 @@ Con `ssh`, Cowrie acepta una contraseña cualquiera y responde a los comandos de
 | 3306   | open   | `MySQL 5.7.16` (Dionaea)                                           |
 | 8080   | open   | `Apache httpd 2.4.25` (DVWA)                                       |
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `11-cowrie-ssh`: la sesión SSH desde `vm-cliente` a Cowrie.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/11-cowrie-ssh-a-conexion.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `12-escaneo`: la salida del escaneo con los siete puertos.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/11-cowrie-ssh-b-sesion.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/11-cowrie-ssh-c-comandos-uname.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/11-dvwa-curl-desde-vm-cliente.png" alt=""><figcaption></figcaption></figure>
+
+
+
+<figure><img src="../../../.gitbook/assets/12-escaneo-a-7-puertos.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/12-escaneo-b-FTP-abierto-tras-arreglo.png" alt=""><figcaption></figcaption></figure>
+
+
 
 **Qué queda registrado.** Un mismo ataque aparece en tres sitios:
 
@@ -86,13 +100,15 @@ grep -o '"src_ip":"[^"]*"' data/cowrie/log/cowrie.json | sort | uniq -c
 ls -la data/dionaea/log data/dionaea/lib
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `13-logs-honeypots`: el recuento de IP en `cowrie.json` y el listado de las carpetas de Dionaea.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/13-logs-a-recuento-IP-cowrie.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `14-suricata-alertas`: las alertas de Suricata en la interfaz DMZ.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/13-logs-b-carpetas-dionaea.png" alt=""><figcaption></figcaption></figure>
+
+
+
+<figure><img src="../../../.gitbook/assets/14-suricata-alertas.png" alt=""><figcaption></figcaption></figure>
+
+
 
 Por último se borra la regla temporal de OPT3USERS, que vuelve a tener sus cinco reglas, y se comprueba desde `vm-cliente` que ya no se llega a la DMZ:
 
@@ -102,9 +118,11 @@ curl -m 5 -sI http://10.0.10.10:8080
 
 La petición se corta por tiempo de espera sin respuesta.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `15-regla-temporal-borrada`: OPT3USERS sin la regla temporal y la petición sin respuesta.
-{% endhint %}
+<figure><img src="../../../.gitbook/assets/15-regla-temporal-borrada-a-OPT3USERS.png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/15-regla-temporal-borrada-b-curl-sin-respuesta.png" alt=""><figcaption></figcaption></figure>
+
+
 
 ## <mark style="color:$warning;">**Limitaciones y pendientes**</mark>
 
@@ -117,11 +135,4 @@ La petición se corta por tiempo de espera sin respuesta.
 
 ## <mark style="color:$warning;">**Problemas encontrados**</mark>
 
-| Problema                                                                 | Causa                                                                                                                                     | Solución                                                                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ip route` sin `default via 10.0.10.1` y con una dirección `169.254.x.x` | En el fichero de interfaces quedó el bloque DHCP original debajo del bloque de IP fija, y el cliente DHCP seguía vivo                     | Dejar un solo bloque para la tarjeta, sin `allow-hotplug` ni `inet dhcp`, y reiniciar la VM                      |
-| `apt update` falla con «Fallo temporal al resolver»                      | `dhcpcd` regenera `resolv.conf` al arrancar y borra el DNS puesto a mano                                                                  | Poner el DNS también en `resolv.conf.head`                                                                       |
-| El `docker-compose.yml` escrito a mano tenía errores                     | Erratas en `image` y `environment`, la etiqueta `latest` mal escrita, un servicio sin escribir y sangrías incorrectas                     | `docker compose config -q` detecta los errores de sintaxis y `--services` comprueba que salen los tres servicios |
-| `docker compose` dice `no configuration file provided`                   | Se ejecutó fuera de `/opt/honeypots`                                                                                                      | Entrar en esa carpeta antes de lanzar cualquier comando de Compose                                               |
-| El FTP de Dionaea sale `closed` y no registra conexiones                 | Faltaban las carpetas `ftp/root` y `tftp/root` y Dionaea no podía abrir su base de datos, porque solo se montaba la subcarpeta `binaries` | Montar todo `var/lib/dionaea` desde la VM, con las subcarpetas creadas                                           |
-| El escaneo dice `Host seems down`                                        | El firewall no deja pasar los pings con los que se comprueba si el equipo existe                                                          | Añadir `-Pn`                                                                                                     |
+<table><thead><tr><th width="260">Problema</th><th width="298">Causa</th><th>Solución</th></tr></thead><tbody><tr><td><code>ip route</code> sin <code>default via 10.0.10.1</code> y con una dirección <code>169.254.x.x</code></td><td>En el fichero de interfaces quedó el bloque DHCP original debajo del bloque de IP fija, y el cliente DHCP seguía vivo</td><td>Dejar un solo bloque para la tarjeta, sin <code>allow-hotplug</code> ni <code>inet dhcp</code>, y reiniciar la VM</td></tr><tr><td><code>apt update</code> falla con «Fallo temporal al resolver»</td><td><code>dhcpcd</code> regenera <code>resolv.conf</code> al arrancar y borra el DNS puesto a mano</td><td>Poner el DNS también en <code>resolv.conf.head</code></td></tr><tr><td>El <code>docker-compose.yml</code> escrito a mano tenía errores</td><td>Erratas en <code>image</code> y <code>environment</code>, la etiqueta <code>latest</code> mal escrita, un servicio sin escribir y sangrías incorrectas</td><td><code>docker compose config -q</code> detecta los errores de sintaxis y <code>--services</code> comprueba que salen los tres servicios</td></tr><tr><td><code>docker compose</code> dice <code>no configuration file provided</code></td><td>Se ejecutó fuera de <code>/opt/honeypots</code></td><td>Entrar en esa carpeta antes de lanzar cualquier comando de Compose</td></tr><tr><td>El FTP de Dionaea sale <code>closed</code> y no registra conexiones</td><td>Faltaban las carpetas <code>ftp/root</code> y <code>tftp/root</code> y Dionaea no podía abrir su base de datos, porque solo se montaba la subcarpeta <code>binaries</code></td><td>Montar todo <code>var/lib/dionaea</code> desde la VM, con las subcarpetas creadas</td></tr></tbody></table>
