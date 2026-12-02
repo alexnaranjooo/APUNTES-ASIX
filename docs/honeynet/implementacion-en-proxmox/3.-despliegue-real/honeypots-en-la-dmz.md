@@ -31,15 +31,32 @@ Clon completo de la plantilla `debian13-base` (ID 9000), con una sola tarjeta de
 | Disco       | 10 GiB                          |
 | Red         | bridge `vmbr1`, VLAN 10, VirtIO |
 
-Como es un clon, hay que darle identidad propia para que no comparta nombre ni claves SSH con la plantilla: se regeneran las claves del servidor (`ssh-keygen -A` y reiniciar `ssh`), se cambia el nombre con `hostnamectl set-hostname vm-honeypots` y se sustituye el nombre antiguo por `vm-honeypots` en el fichero de hosts.
-
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `01-vm-hardware`: el hardware de la VM 310 en Proxmox (memoria, disco y tarjeta con la VLAN 10).
 {% endhint %}
 
+Como es un clon, hay que darle identidad propia para que no comparta nombre ni claves SSH con la plantilla. En la consola de la VM, como `root`:
+
+```bash
+ssh-keygen -A
+systemctl restart ssh
+hostnamectl set-hostname vm-honeypots
+cd /etc
+nano hosts
+```
+
+En `hosts` se cambia el nombre antiguo (`debian13-base`) por `vm-honeypots` en la línea `127.0.1.1`.
+
 ## **2.&#x20;**<mark style="color:$warning;">**IP fija**</mark>
 
-La DMZ no tiene servidor DHCP, así que la VM lleva IP fija: `10.0.10.10/24`, con `10.0.10.1` (pfSense) como puerta de enlace. En el fichero de interfaces de red el bloque de la tarjeta (`ens18`) queda así, y es el **único** bloque de esa tarjeta:
+La DMZ no tiene servidor DHCP, así que la VM lleva IP fija: `10.0.10.10/24`, con `10.0.10.1` (pfSense) como puerta de enlace. Se edita el fichero de interfaces de red:
+
+```bash
+cd /etc/network
+nano interfaces
+```
+
+El bloque de la tarjeta (`ens18`) debe quedar así, y es el **único** bloque de esa tarjeta (se borran las líneas `allow-hotplug` y `inet dhcp` que venían de la plantilla):
 
 ```
 auto ens18
@@ -48,9 +65,25 @@ iface ens18 inet static
         gateway 10.0.10.1
 ```
 
-El DNS (`nameserver 1.1.1.1`) se fija también en `resolv.conf.head`, porque el cliente DHCP regenera `resolv.conf` en cada arranque y borraría lo que se ponga a mano.
+El DNS se fija también en `resolv.conf.head`, porque el cliente DHCP regenera `resolv.conf` en cada arranque y borraría lo que se ponga a mano:
 
-Se comprueba con `ip -br a`, `ip route`, `ping -c 2 10.0.10.1` e `ip neigh show 10.0.10.1`. Resultado: la tarjeta tiene solo `10.0.10.10/24`, la ruta por defecto es `via 10.0.10.1`, y el `ping` **falla**, como debe ser, porque la DMZ no tiene reglas y pfSense lo bloquea todo. Lo que demuestra que la VLAN 10 funciona es `ip neigh`, que muestra la dirección MAC de pfSense con estado `REACHABLE`.
+```bash
+cd /etc
+echo "nameserver 1.1.1.1" > resolv.conf.head
+echo "nameserver 1.1.1.1" > resolv.conf
+reboot
+```
+
+Después de reiniciar se comprueba:
+
+```bash
+ip -br a
+ip route
+ping -c 2 10.0.10.1
+ip neigh show 10.0.10.1
+```
+
+Resultado: la tarjeta tiene solo `10.0.10.10/24`, la ruta por defecto es `via 10.0.10.1`, y el `ping` **falla**, como debe ser, porque la DMZ no tiene reglas y pfSense lo bloquea todo. Lo que demuestra que la VLAN 10 funciona es `ip neigh`, que muestra la dirección MAC de pfSense con estado `REACHABLE`.
 
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `02-ip-fija`: `ip -br a`, `ip route` y `ip neigh show 10.0.10.1` con la MAC de pfSense.
@@ -73,13 +106,26 @@ En pfSense se crea el alias de puertos `PUERTOS_INSTALACION` (53, 80 y 443). El 
 
 Se comprueba desde la VM con `apt update`, que debe descargar de `deb.debian.org` sin errores. El `ping` no sirve de prueba, porque la regla no deja pasar ICMP.
 
+```bash
+apt update
+```
+
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `03-regla-temporal-dmz`: la regla temporal en OPT1DMZ y el `apt update` funcionando.
 {% endhint %}
 
 ## **4.&#x20;**<mark style="color:$warning;">**Docker y Compose**</mark>
 
-Se instalan desde los repositorios de Debian, que es más simple que añadir los de Docker y sobra para este proyecto. Los paquetes son `docker.io` y `docker-compose`, más `curl` y `tcpdump` para hacer pruebas; después se activa el servicio con `systemctl enable --now docker` y se comprueba con `docker --version`, `docker compose version` y `docker run --rm hello-world`.
+Se instalan desde los repositorios de Debian, que es más simple que añadir los de Docker y sobra para este proyecto. `curl` y `tcpdump` se instalan ahora porque después la VM ya no tendrá internet:
+
+```bash
+apt upgrade -y
+apt install -y curl tcpdump docker.io docker-compose
+systemctl enable --now docker
+docker --version
+docker compose version
+docker run --rm hello-world
+```
 
 Resultado: Docker 26.1.5 y Compose 2.26.1 (el comando se escribe `docker compose`, con espacio). `hello-world` descarga una imagen mínima y muestra `Hello from Docker!`, lo que demuestra que la regla temporal deja bajar imágenes. Al terminar la actualización, el servicio `needrestart` ofrece reiniciar servicios y se aceptan los marcados por defecto.
 
@@ -89,7 +135,14 @@ Resultado: Docker 26.1.5 y Compose 2.26.1 (el comando se escribe `docker compose
 
 ## **5.&#x20;**<mark style="color:$warning;">**Descargar las imágenes**</mark>
 
-Las tres imágenes se bajan con `docker pull` mientras hay internet:
+Una a una, esperando a que termine cada descarga (si se corta con `Ctrl+C`, se repite):
+
+```bash
+docker pull cowrie/cowrie
+docker pull dinotools/dionaea
+docker pull vulnerables/web-dvwa
+docker images
+```
 
 | Imagen                 | Tamaño | Antigüedad |
 | ---------------------- | ------ | ---------- |
@@ -105,7 +158,14 @@ En conjunto ocupan unos 1,2 GB del disco de 10 GiB.
 
 ## **6.&#x20;**<mark style="color:$warning;">**Cerrar internet**</mark>
 
-Con todo descargado, se borra la regla temporal de OPT1DMZ y el alias `PUERTOS_INSTALACION`, y se aplica. La DMZ vuelve a quedar sin salida: un honeypot comprometido no debe poder atacar a terceros ni descargar herramientas. Desde la VM, una petición web con `curl` termina con `Resolving timed out` y el `ping` a `ct-db` (`10.0.20.11`) pierde el 100 % de los paquetes.
+Con todo descargado, se borra la regla temporal de OPT1DMZ y el alias `PUERTOS_INSTALACION`, y se aplica. La DMZ vuelve a quedar sin salida: un honeypot comprometido no debe poder atacar a terceros ni descargar herramientas. Se comprueba desde la VM:
+
+```bash
+curl -m 5 -I https://deb.debian.org
+ping -c 2 10.0.20.11
+```
+
+Resultado: el `curl` termina con `Resolving timed out` y el `ping` a `ct-db` pierde el 100 % de los paquetes.
 
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `06-internet-cerrado`: el `curl` y el `ping` fallando.
@@ -120,7 +180,19 @@ Con todo descargado, se borra la regla temporal de OPT1DMZ y el alias `PUERTOS_I
 * **Límite de memoria por contenedor**, porque la VM solo tiene 1 GiB.
 * **Reinicio automático** (`unless-stopped`) para que levanten solos al encender la VM.
 
-Las carpetas cuelgan de `/opt/honeypots/data`: `cowrie/{log,downloads}`, `dionaea/log`, `dionaea/lib/{ftp/root,tftp/root,http/root,upnp/root,binaries,bistreams}` y `dvwa/log`, con permisos amplios de forma provisional (ver las limitaciones del final). El fichero `/opt/honeypots/docker-compose.yml`:
+Primero las carpetas de datos. El `chmod 777` es provisional (ver las limitaciones de la página siguiente):
+
+```bash
+mkdir -p /opt/honeypots/data/cowrie/{log,downloads}
+mkdir -p /opt/honeypots/data/dionaea/log
+mkdir -p /opt/honeypots/data/dionaea/lib/{ftp/root,tftp/root,http/root,upnp/root,binaries,bistreams}
+mkdir -p /opt/honeypots/data/dvwa/log
+chmod -R 777 /opt/honeypots/data
+cd /opt/honeypots
+nano docker-compose.yml
+```
+
+En el editor se pega este contenido (se guarda con `Ctrl+O`, Enter y `Ctrl+X`). Las sangrías son de **dos espacios** y no puede haber espacios al final de ninguna línea:
 
 ```yaml
 services:
@@ -172,7 +244,16 @@ networks:
   dvwa_net:
 ```
 
-Se valida y se levanta desde `/opt/honeypots`, que es donde Compose busca el fichero, con `docker compose config -q`, `docker compose config --services`, `docker compose up -d` y `docker compose ps`.
+Se valida y se levanta, siempre desde `/opt/honeypots`, que es donde Compose busca el fichero:
+
+```bash
+cd /opt/honeypots
+docker compose config -q
+docker compose config --services
+docker compose up -d
+docker compose ps
+free -h
+```
 
 Resultado: `config -q` no imprime nada, `--services` lista `cowrie`, `dionaea` y `dvwa`, y `ps` muestra los tres contenedores en marcha. Con los tres funcionando, la VM usa unos 552 MiB y quedan unos 414 MiB disponibles.
 
@@ -180,7 +261,16 @@ Resultado: `config -q` no imprime nada, `--services` lista `cowrie`, `dionaea` y
 **CAPTURA PENDIENTE** — `07-compose-ps`: `docker compose up -d`, `docker compose ps` y `free -h`.
 {% endhint %}
 
-Antes de tocar el firewall se prueba en local que responden: DVWA contesta con una redirección a su login, Cowrie deja entrar por el puerto 2222 con cualquier contraseña a un falso `srv-prod01` y anota cada comando en `cowrie.json`, y `ss -tlnp` muestra los siete puertos en escucha.
+Antes de tocar el firewall se prueba en local que responden:
+
+```bash
+curl -sI http://localhost:8080 | head -3
+ssh -p 2222 -o StrictHostKeyChecking=no root@localhost
+tail -n 5 data/cowrie/log/cowrie.json
+ss -tlnp | grep -E ':(21|445|1433|3306|2222|2223|8080) '
+```
+
+En la sesión de Cowrie se escribe cualquier contraseña, un par de comandos (`whoami`, `ls`) y `exit`. DVWA contesta con una redirección a su login, Cowrie anota cada comando en `cowrie.json`, y `ss` muestra los siete puertos en escucha.
 
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `08-prueba-local`: la entrada a Cowrie y el fichero `cowrie.json` con los comandos.

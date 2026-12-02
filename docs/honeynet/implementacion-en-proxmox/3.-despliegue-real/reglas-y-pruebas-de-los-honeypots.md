@@ -19,7 +19,15 @@ Se crea el alias de puertos `PUERTOS_HONEYPOTS` (21, 445, 1433, 2222, 2223, 3306
 | OPT4ATK  | Pass, TCP                                | `OPT4ATK subnets` | `10.0.10.10` | `PUERTOS_HONEYPOTS` | `ATK a honeypots (solo sus puertos)` |
 | OPT1DMZ  | Block, cualquier protocolo, con registro | cualquiera        | cualquiera   | n/a                 | `Bloquear todo lo que inicie la DMZ` |
 
-La regla de OPT4ATK es la única forma de llegar a los honeypots. Cuando exista Wazuh se añadirá encima de la regla de bloqueo de la DMZ un permiso para enviar los registros por los puertos 1514 y 1515. Se comprueba desde la VM haciendo `ping` a `10.0.20.11`, `10.0.40.10` y `10.0.30.1`: los tres pierden el 100 % de los paquetes, y en _Status → System Logs → Firewall_ aparecen los bloqueos con origen `10.0.10.10`.
+La regla de OPT4ATK es la única forma de llegar a los honeypots. Cuando exista Wazuh se añadirá encima de la regla de bloqueo de la DMZ un permiso para enviar los registros por los puertos 1514 y 1515. Se comprueba desde `vm-honeypots` que no llega a ninguna red interna:
+
+```bash
+ping -c 2 10.0.20.11
+ping -c 2 10.0.40.10
+ping -c 2 10.0.30.1
+```
+
+Los tres pierden el 100 % de los paquetes, y en _Status → System Logs → Firewall_ aparecen los bloqueos con origen `10.0.10.10`.
 
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `09-reglas-dmz-atk`: las reglas de OPT1DMZ y de OPT4ATK y los tres `ping` fallando.
@@ -37,7 +45,15 @@ Suricata se añade como segunda interfaz, `OPT1DMZ`, en modo solo avisar y con `
 
 Como Kali aún no existe (irá en el PC 2), las pruebas se hacen desde `vm-cliente` con una regla **temporal** en OPT3USERS, la primera de la lista, que deja pasar solo desde `10.0.40.10` hacia `10.0.10.10` y a los puertos de `PUERTOS_HONEYPOTS`. La regla se borra al terminar.
 
-Desde `vm-cliente` se prueba una conexión SSH al puerto 2222, una petición web al 8080 y un escaneo de puertos con `-Pn`, necesario porque el firewall no deja pasar los pings con los que se comprueba si el equipo está vivo. Cowrie acepta una contraseña cualquiera y responde a los comandos de reconocimiento como un Debian falso. El escaneo identifica los servicios:
+En `vm-cliente` hace falta `nmap`, que no viene instalado ni se puede instalar con el usuario normal (no tiene `sudo`), así que estos comandos se lanzan como `root`:
+
+```bash
+ssh -p 2222 root@10.0.10.10
+curl -sI http://10.0.10.10:8080
+nmap -Pn -sV -p 21,445,1433,2222,2223,3306,8080 10.0.10.10
+```
+
+Con `ssh`, Cowrie acepta una contraseña cualquiera y responde a los comandos de reconocimiento como un Debian falso (se prueba `uname -a` y `whoami`). El escaneo necesita `-Pn` porque el firewall no deja pasar los pings con los que se comprueba si el equipo está vivo. Identifica los servicios:
 
 | Puerto | Estado | Lo que detecta el escaneo                                          |
 | ------ | ------ | ------------------------------------------------------------------ |
@@ -63,6 +79,13 @@ Desde `vm-cliente` se prueba una conexión SSH al puerto 2222, una petición web
 * **Dionaea:** `dionaea.log` y `dionaea.sqlite` (unos 364 KB tras el escaneo) registran las conexiones.
 * **Suricata:** en _Services → Suricata → Alerts_, con la interfaz DMZ, aparecen `ET SCAN Possible Nmap User-Agent Observed` (de `10.0.40.10` a `10.0.10.10:8080`) y `SURICATA Applayer Detect protocol only one direction` en el 2223.
 
+En `vm-honeypots`, desde `/opt/honeypots`:
+
+```bash
+grep -o '"src_ip":"[^"]*"' data/cowrie/log/cowrie.json | sort | uniq -c
+ls -la data/dionaea/log data/dionaea/lib
+```
+
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `13-logs-honeypots`: el recuento de IP en `cowrie.json` y el listado de las carpetas de Dionaea.
 {% endhint %}
@@ -71,7 +94,13 @@ Desde `vm-cliente` se prueba una conexión SSH al puerto 2222, una petición web
 **CAPTURA PENDIENTE** — `14-suricata-alertas`: las alertas de Suricata en la interfaz DMZ.
 {% endhint %}
 
-Por último se borra la regla temporal de OPT3USERS, que vuelve a tener sus cinco reglas, y se comprueba que desde `vm-cliente` ya no se llega a la DMZ: la petición al puerto 8080 se corta por tiempo de espera sin respuesta.
+Por último se borra la regla temporal de OPT3USERS, que vuelve a tener sus cinco reglas, y se comprueba desde `vm-cliente` que ya no se llega a la DMZ:
+
+```bash
+curl -m 5 -sI http://10.0.10.10:8080
+```
+
+La petición se corta por tiempo de espera sin respuesta.
 
 {% hint style="info" %}
 **CAPTURA PENDIENTE** — `15-regla-temporal-borrada`: OPT3USERS sin la regla temporal y la petición sin respuesta.
