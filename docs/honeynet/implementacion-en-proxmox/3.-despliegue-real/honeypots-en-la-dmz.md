@@ -116,6 +116,8 @@ apt update
 
 <figure><img src="../../../.gitbook/assets/03-alias-puertos-PUERTOS_WEB.png" alt=""><figcaption></figcaption></figure>
 
+<figure><img src="../../../.gitbook/assets/Captura de pantalla 2026-12-02 162425.png" alt=""><figcaption></figcaption></figure>
+
 <figure><img src="../../../.gitbook/assets/03-apt-update-funcionando.png" alt=""><figcaption></figcaption></figure>
 
 ## **4.&#x20;**<mark style="color:$warning;">**Docker y Compose**</mark>
