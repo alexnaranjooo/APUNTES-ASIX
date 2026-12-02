@@ -1,7 +1,7 @@
 ---
 description: >-
   Suricata en pfSense como IDS: presupuesto de memoria, instalación, reglas ET
-  Open, interfaz de la VLAN Web y pruebas de que detecta.
+  Open, interfaces de la VLAN Web y de la DMZ y pruebas de que detecta.
 ---
 
 # Suricata (IDS)
@@ -10,7 +10,7 @@ description: >-
 
 Suricata es un **detector de intrusiones (IDS)**: mira el tráfico que pasa por una interfaz de pfSense, lo compara con miles de reglas de ataques conocidos y **avisa** cuando algo coincide. Se deja en modo solo avisar (sin bloquear), porque un falso positivo que corte tráfico en pleno montaje complica el trabajo. Los avisos los recogerá Wazuh en la Fase 5.
 
-En esta fase Suricata escucha solo en la **VLAN Web** (`OPT5WEB`). La DMZ se añadirá en la Fase 4, cuando exista la VM de honeypots, que es donde de verdad interesa.
+Suricata escucha en dos interfaces: la **VLAN Web** (`OPT5WEB`) y la **DMZ** (`OPT1DMZ`), que se añadió en la Fase 4 (sección 8), cuando ya existía la VM de honeypots, que es donde de verdad interesa.
 
 ## **1.&#x20;**<mark style="color:$warning;">**Presupuesto de memoria**</mark>
 
@@ -30,15 +30,11 @@ free -h
 
 <figure><img src="../../../../.gitbook/assets/02-qm-list-pct-memory-free.png" alt=""><figcaption></figcaption></figure>
 
-
-
 El dashboard de pfSense (_Status → Dashboard → System Information_) mostraba que usaba solo el **7 % de sus 4 GB** (unos 280 MB):
 
 <figure><img src="../../../../.gitbook/assets/03-pfsense-dashboard-memoria-7-por-ciento.png" alt=""><figcaption></figcaption></figure>
 
-
-
-Se bajó pfSense a **2048 MB**, lo que libera unos 2 GB para la VM de honeypots y deja sitio de sobra para Suricata. \
+Se bajó pfSense a **2048 MB**, lo que libera unos 2 GB para la VM de honeypots y deja sitio de sobra para Suricata.\
 Los pasos fueron: _Diagnostics → Halt System_ en pfSense, en Proxmox VM 200 → Hardware → Memory → `2048`, y _Start_. La memoria solo se aplica al apagar y encender la VM, y las VLANs se quedan sin red un par de minutos.
 
 Tras arrancar se comprobó desde `vm-cliente` que todo seguía funcionando:
@@ -60,8 +56,6 @@ En pfSense: _System → Package Manager → Available Packages_, se busca `suric
 <figure><img src="../../../../.gitbook/assets/06-paquete-suricata-disponible.png" alt=""><figcaption></figcaption></figure>
 
 <figure><img src="../../../../.gitbook/assets/07-paquete-instalado-success.png" alt=""><figcaption></figcaption></figure>
-
-
 
 ## **3.&#x20;**<mark style="color:$warning;">**Ajustes globales y reglas**</mark>
 
@@ -87,8 +81,6 @@ En _Services → Suricata → Interfaces → Add_:
 
 <figure><img src="../../../../.gitbook/assets/10-interfaz-web-ajustes.png" alt=""><figcaption></figcaption></figure>
 
-
-
 Tras guardar, la lista de interfaces muestra WEB parada y con `Blocking Mode: DISABLED`:
 
 <figure><img src="../../../../.gitbook/assets/11-lista-interfaces-parada.png" alt=""><figcaption></figcaption></figure>
@@ -112,13 +104,9 @@ Las reglas de la columna izquierda (`app-layer-events`, `http-events`, `tls-even
 
 <figure><img src="../../../../.gitbook/assets/13-categorias-resto-y-save.png" alt=""><figcaption></figcaption></figure>
 
-
-
 Después se arranca la interfaz con el botón ▶ de la lista y pasa a una marca verde:
 
 <figure><img src="../../../../.gitbook/assets/14-suricata-arrancado-verde.png" alt=""><figcaption></figcaption></figure>
-
-
 
 ## **6.&#x20;**<mark style="color:$warning;">**Pruebas**</mark>
 
@@ -141,13 +129,9 @@ La respuesta es `301` (la redirección a HTTPS), lo que confirma que la petició
 
 <figure><img src="../../../../.gitbook/assets/17-suricata-log-reglas-cargadas.png" alt=""><figcaption></figcaption></figure>
 
-
-
 **Primer intento sin aviso.** `alerts.log` salió vacío: las peticiones se ven, pero ninguna de las 8 categorías tiene una regla que coincida con ellas (cada regla de ET busca patrones muy concretos).
 
 <figure><img src="../../../../.gitbook/assets/18-alerts-log-vacio.png" alt=""><figcaption></figcaption></figure>
-
-
 
 **Regla propia de prueba.** Para comprobar que toda la cadena funciona, se añade una regla que solo dispara con ese user-agent. En la pestaña **WEB Rules**, en el desplegable _Category_ se elige `custom.rules` y se pega, en una sola línea:
 
@@ -165,18 +149,49 @@ Se pulsa **Save** y se reinicia la interfaz con las flechas circulares. Después
 
 <figure><img src="../../../../.gitbook/assets/20-alerta-regla-propia.png" alt=""><figcaption></figcaption></figure>
 
-
-
 ## **7.&#x20;**<mark style="color:$warning;">**Consumo de memoria**</mark>
 
 Con Suricata y las 8 categorías, pfSense usa el **28 % de sus 1985 MiB** (unos 556 MB), frente a los 280 MB de antes: Suricata cuesta unos 280 MB. Sobra margen para añadir la DMZ más adelante.
 
 <figure><img src="../../../../.gitbook/assets/21-pfsense-memoria-28-por-ciento.png" alt=""><figcaption></figcaption></figure>
 
+## **8.&#x20;**<mark style="color:$warning;">**La interfaz DMZ (Fase 4)**</mark>
 
+**Concepto:** la DMZ es donde están los honeypots y donde llegarán los ataques, así que es la interfaz que más interesa vigilar. Se añade como segunda instancia de Suricata, con los mismos ajustes que la Web.
+
+En _Services → Suricata → Interfaces → Add_:
+
+<table><thead><tr><th width="260">Ajuste</th><th>Valor</th></tr></thead><tbody><tr><td>Enable</td><td>Marcado</td></tr><tr><td>Interface</td><td><code>OPT1DMZ (vtnet1.10)</code></td></tr><tr><td>Description</td><td><code>DMZ</code></td></tr><tr><td>Send Alerts to System Log</td><td>Marcado</td></tr><tr><td>Block Offenders</td><td><strong>Sin marcar</strong> (modo IDS)</td></tr><tr><td>EVE JSON Log</td><td>Sin marcar (se activará en la Fase 5 para Wazuh)</td></tr></tbody></table>
+
+`Block Offenders` se deja desactivado a propósito: si Suricata bloqueara las IP de los atacantes, expulsaría justo a quienes interesa que interactúen con los honeypots.
+
+En la pestaña **DMZ Categories** se marcan las que encajan con los servicios de los honeypots:
+
+* `emerging-scan`
+* `emerging-telnet`
+* `emerging-ftp`
+* `emerging-netbios`
+* `emerging-sql`
+
+La categoría `emerging-mysql` ya no existe en las reglas actuales de ET Open, así que el tráfico MySQL lo cubre `emerging-sql`. Después se arranca la interfaz con el botón ▶ hasta que sale la marca verde.
+
+{% hint style="info" %}
+**CAPTURA PENDIENTE** — `suricata-dmz-interfaces`: la lista de interfaces con WEB y DMZ en marcha (modo `DISABLED` en las dos).
+{% endhint %}
+
+**Prueba.** Con la regla temporal de la Fase 4 abierta, se lanza un escaneo de puertos desde `vm-cliente` contra la VM de honeypots (ver _Reglas y pruebas de los honeypots_). En _Services → Suricata → Alerts_, con la interfaz DMZ, aparecen:
+
+* `ET SCAN Possible Nmap User-Agent Observed` (sid 2024364), de `10.0.40.10` a `10.0.10.10:8080`.
+* `SURICATA Applayer Detect protocol only one direction`, en el puerto 2223, porque el escaneo abre la conexión Telnet y la cierra sin hablar.
+
+{% hint style="info" %}
+**CAPTURA PENDIENTE** — `suricata-dmz-alertas`: las alertas de la interfaz DMZ.
+{% endhint %}
+
+**Memoria.** Con las dos interfaces en marcha, pfSense usa el **31 % de sus 1985 MiB** y el 2 % de CPU, así que sigue habiendo margen.
 
 ## <mark style="color:$warning;">**Limitaciones y siguientes pasos**</mark>
 
-* **HTTPS:** la web se sirve por HTTPS y Suricata no descifra el tráfico, así que solo ve escaneos de puertos y las peticiones por HTTP (puerto 80) antes de la redirección, no los ataques dentro de una conexión HTTPS. Los ataques que interesan llegarán a los honeypots de la DMZ, donde sí se podrá inspeccionar.
-* **DMZ:** se añadirá como segunda interfaz en la Fase 4, cuando exista la VM de honeypots.
-* **Wazuh:** en la Fase 5 se activará el EVE JSON Log para enviar los avisos al SIEM.
+* **HTTPS:** la web se sirve por HTTPS y Suricata no descifra el tráfico, así que solo ve escaneos de puertos y las peticiones por HTTP (puerto 80) antes de la redirección, no los ataques dentro de una conexión HTTPS. Los ataques que interesan llegan a los honeypots de la DMZ, donde sí se puede inspeccionar.
+* **Regla de prueba:** la regla propia con el `sid` 9000001 sigue activa en la interfaz Web. Conviene borrarla antes de exponer nada a internet.
+* **Wazuh:** en la Fase 5 se activará el EVE JSON Log en las dos interfaces para enviar los avisos al SIEM.
