@@ -31,9 +31,9 @@ Clon completo de la plantilla `debian13-base` (ID 9000), con una sola tarjeta de
 | Disco       | 10 GiB                          |
 | Red         | bridge `vmbr1`, VLAN 10, VirtIO |
 
-<figure><img src="../../../.gitbook/assets/01-vm-hardware-a.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/01-vm-hardware-a.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/01-vm-hardware-b-tarjeta-red.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/01-vm-hardware-b-tarjeta-red.png" alt=""><figcaption></figcaption></figure>
 
 Como es un clon, hay que darle identidad propia para que no comparta nombre ni claves SSH con la plantilla. En la consola de la VM, como `root`:
 
@@ -85,9 +85,9 @@ ip neigh show 10.0.10.1
 
 Resultado: la tarjeta tiene solo `10.0.10.10/24`, la ruta por defecto es `via 10.0.10.1`, y el `ping` **falla**, como debe ser, porque la DMZ no tiene reglas y pfSense lo bloquea todo. Lo que demuestra que la VLAN 10 funciona es `ip neigh`, que muestra la dirección MAC de pfSense con estado `REACHABLE`.
 
-<figure><img src="../../../.gitbook/assets/02-ip-fija-a-ip-ruta-interfaces.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/02-ip-fija-a-ip-ruta-interfaces.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/02-ip-fija-b-ip-neigh-MAC-pfSense.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/02-ip-fija-b-ip-neigh-MAC-pfSense.png" alt=""><figcaption></figcaption></figure>
 
 
 
@@ -112,13 +112,13 @@ Se comprueba desde la VM con `apt update`, que debe descargar de `deb.debian.org
 apt update
 ```
 
-<figure><img src="../../../.gitbook/assets/03-alias-ip-RED_INTERNA.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/03-alias-ip-RED_INTERNA.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/03-alias-puertos-PUERTOS_WEB.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/03-alias-puertos-PUERTOS_WEB.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/Captura de pantalla 2026-12-02 162425.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/Captura de pantalla 2026-12-02 162425.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/03-apt-update-funcionando.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/03-apt-update-funcionando.png" alt=""><figcaption></figcaption></figure>
 
 ## **4.&#x20;**<mark style="color:$warning;">**Docker y Compose**</mark>
 
@@ -135,9 +135,9 @@ docker run --rm hello-world
 
 Resultado: Docker 26.1.5 y Compose 2.26.1 (el comando se escribe `docker compose`, con espacio). `hello-world` descarga una imagen mínima y muestra `Hello from Docker!`, lo que demuestra que la regla temporal deja bajar imágenes. Al terminar la actualización, el servicio `needrestart` ofrece reiniciar servicios y se aceptan los marcados por defecto.
 
-<figure><img src="../../../.gitbook/assets/04-docker-hello-world.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/04-docker-hello-world.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/04-docker-version-compose.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/04-docker-version-compose.png" alt=""><figcaption></figcaption></figure>
 
 
 
@@ -160,7 +160,7 @@ docker images
 
 En conjunto ocupan unos 1,2 GB del disco de 10 GiB.
 
-<figure><img src="../../../.gitbook/assets/05-docker-images.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/05-docker-images.png" alt=""><figcaption></figcaption></figure>
 
 ## **6.&#x20;**<mark style="color:$warning;">**Cerrar internet**</mark>
 
@@ -173,9 +173,9 @@ ping -c 2 10.0.20.11
 
 Resultado: el `curl` termina con `Resolving timed out` y el `ping` a `ct-db` pierde el 100 % de los paquetes.
 
-<figure><img src="../../../.gitbook/assets/06-internet-cerrado-a-curl.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/06-internet-cerrado-a-curl.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/06-internet-cerrado-b-ping-ct-db.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/06-internet-cerrado-b-ping-ct-db.png" alt=""><figcaption></figcaption></figure>
 
 ## **7.&#x20;**<mark style="color:$warning;">**Docker Compose con los tres honeypots**</mark>
 
@@ -263,13 +263,13 @@ free -h
 
 Resultado: `config -q` no imprime nada, `--services` lista `cowrie`, `dionaea` y `dvwa`, y `ps` muestra los tres contenedores en marcha. Con los tres funcionando, la VM usa unos 552 MiB y quedan unos 414 MiB disponibles.
 
-<figure><img src="../../../.gitbook/assets/07-compose-a-config-services.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/07-compose-a-config-services.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/07-compose-b-up.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/07-compose-b-up.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/07-compose-c-ps.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/07-compose-c-ps.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/07-compose-d-free-memoria.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/07-compose-d-free-memoria.png" alt=""><figcaption></figcaption></figure>
 
 
 
@@ -284,11 +284,11 @@ ss -tlnp | grep -E ':(21|445|1433|3306|2222|2223|8080) '
 
 En la sesión de Cowrie se escribe cualquier contraseña, un par de comandos (`whoami`, `ls`) y `exit`. DVWA contesta con una redirección a su login, Cowrie anota cada comando en `cowrie.json`, y `ss` muestra los siete puertos en escucha.
 
-<figure><img src="../../../.gitbook/assets/08-prueba-local-a-curl-dvwa.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/08-prueba-local-a-curl-dvwa.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/08-prueba-local-b-ssh-cowrie.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/08-prueba-local-b-ssh-cowrie.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/08-prueba-local-c-cowrie-json.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/08-prueba-local-c-cowrie-json.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/08-prueba-local-d-ss-puertos.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/08-prueba-local-d-ss-puertos.png" alt=""><figcaption></figcaption></figure>
 

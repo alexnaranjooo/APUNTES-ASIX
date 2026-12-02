@@ -29,23 +29,23 @@ ping -c 2 10.0.30.1
 
 Los tres pierden el 100 % de los paquetes, y en _Status → System Logs → Firewall_ aparecen los bloqueos con origen `10.0.10.10`.
 
-<figure><img src="../../../.gitbook/assets/09-reglas-a-OPT1DMZ.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/09-reglas-a-OPT1DMZ.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/09-reglas-b-OPT4ATK.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/09-reglas-b-OPT4ATK.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/09-reglas-c-pings-fallan.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/09-reglas-c-pings-fallan.png" alt=""><figcaption></figcaption></figure>
 
 ## **9.&#x20;**<mark style="color:$warning;">**Suricata en la DMZ**</mark>
 
 Suricata se añade como segunda interfaz, `OPT1DMZ`, en modo solo avisar y con `Block Offenders` **desactivado**: si bloqueara las IP de los atacantes, expulsaría a quienes interesa que interactúen con los honeypots. Con las dos interfaces, pfSense usa el 31 % de su memoria y el 2 % de CPU. El detalle está en la página de Suricata (IDS).
 
-<figure><img src="../../../.gitbook/assets/10-regla-temporal-a-formulario.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/10-regla-temporal-a-formulario.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/10-regla-temporal-b-lista-OPT3USERS.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/10-regla-temporal-b-lista-OPT3USERS.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/10-suricata-a-interfaces.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/10-suricata-a-interfaces.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/10-suricata-b-dashboard-pfsense.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/10-suricata-b-dashboard-pfsense.png" alt=""><figcaption></figcaption></figure>
 
 ## **10.&#x20;**<mark style="color:$warning;">**Pruebas contra los honeypots**</mark>
 
@@ -71,19 +71,19 @@ Con `ssh`, Cowrie acepta una contraseña cualquiera y responde a los comandos de
 | 3306   | open   | `MySQL 5.7.16` (Dionaea)                                           |
 | 8080   | open   | `Apache httpd 2.4.25` (DVWA)                                       |
 
-<figure><img src="../../../.gitbook/assets/11-cowrie-ssh-a-conexion.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/11-cowrie-ssh-a-conexion.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/11-cowrie-ssh-b-sesion.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/11-cowrie-ssh-b-sesion.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/11-cowrie-ssh-c-comandos-uname.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/11-cowrie-ssh-c-comandos-uname.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/11-dvwa-curl-desde-vm-cliente.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/11-dvwa-curl-desde-vm-cliente.png" alt=""><figcaption></figcaption></figure>
 
 
 
-<figure><img src="../../../.gitbook/assets/12-escaneo-a-7-puertos.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/12-escaneo-a-7-puertos.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/12-escaneo-b-FTP-abierto-tras-arreglo.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/12-escaneo-b-FTP-abierto-tras-arreglo.png" alt=""><figcaption></figcaption></figure>
 
 
 
@@ -100,13 +100,13 @@ grep -o '"src_ip":"[^"]*"' data/cowrie/log/cowrie.json | sort | uniq -c
 ls -la data/dionaea/log data/dionaea/lib
 ```
 
-<figure><img src="../../../.gitbook/assets/13-logs-a-recuento-IP-cowrie.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/13-logs-a-recuento-IP-cowrie.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/13-logs-b-carpetas-dionaea.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/13-logs-b-carpetas-dionaea.png" alt=""><figcaption></figcaption></figure>
 
 
 
-<figure><img src="../../../.gitbook/assets/14-suricata-alertas.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/14-suricata-alertas.png" alt=""><figcaption></figcaption></figure>
 
 
 
@@ -118,9 +118,9 @@ curl -m 5 -sI http://10.0.10.10:8080
 
 La petición se corta por tiempo de espera sin respuesta.
 
-<figure><img src="../../../.gitbook/assets/15-regla-temporal-borrada-a-OPT3USERS.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/15-regla-temporal-borrada-a-OPT3USERS.png" alt=""><figcaption></figcaption></figure>
 
-<figure><img src="../../../.gitbook/assets/15-regla-temporal-borrada-b-curl-sin-respuesta.png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../../../../.gitbook/assets/15-regla-temporal-borrada-b-curl-sin-respuesta.png" alt=""><figcaption></figcaption></figure>
 
 
 
