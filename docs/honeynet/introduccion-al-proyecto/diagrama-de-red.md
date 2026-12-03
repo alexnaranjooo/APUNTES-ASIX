@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/09-Diagrama-de-red.png
+coverY: 0
+---
+
 # 🌐 Diagrama de red
 
 ### <mark style="color:$warning;">**Introducción**</mark>

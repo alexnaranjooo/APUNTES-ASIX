@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/08-Alcance-y-limitaciones.png
+coverY: 0
+---
+
 # ✂️ Alcance y limitaciones
 
 ## <mark style="color:$warning;">**Introducción**</mark>

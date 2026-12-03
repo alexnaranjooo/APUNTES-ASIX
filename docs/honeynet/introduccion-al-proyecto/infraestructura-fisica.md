@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/11-Infraestructura-fisica.png
+coverY: 0
+---
+
 # 📡 Infraestructura física
 
 ## <mark style="color:$warning;">**Introducción**</mark>

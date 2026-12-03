@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/10-Checklist-estado-del-proyecto.png
+coverY: 0
+---
+
 # ✔️ Checklist / estado del proyecto
 
 ## <mark style="color:$warning;">**Introducción**</mark>

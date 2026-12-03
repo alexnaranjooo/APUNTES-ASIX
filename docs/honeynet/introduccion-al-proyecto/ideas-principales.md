@@ -3,6 +3,8 @@ description: >-
   En este apartado hablaremos sobre las ideas principales del proyecto, hablaré
   sobre cual es el objetivo real del proyecto, y como quiero llegar a
   conseguirlo.
+cover: ../../.gitbook/assets/03-Ideas-Principales.png
+coverY: 0
 ---
 
 # 💡 Ideas Principales

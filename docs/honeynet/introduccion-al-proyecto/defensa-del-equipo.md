@@ -3,6 +3,8 @@ description: >-
   Esta página recoge la argumentación presentada al profesorado (Alex, Alina y
   Quim) para defender la composición y viabilidad de nuestro equipo por Alex y
   David, de cara al proyecto.
+cover: ../../.gitbook/assets/04-Defensa-del-equipo.png
+coverY: 0
 ---
 
 # 🛡️ Defensa del equipo

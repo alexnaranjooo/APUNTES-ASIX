@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/07-Stack-tecnologico.png
+coverY: 0
+---
+
 # 🗃️ Stack tecnológico
 
 ## <mark style="color:$warning;">**Introducción**</mark>

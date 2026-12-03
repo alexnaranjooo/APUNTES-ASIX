@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/05-Objetivos-del-proyecto.png
+coverY: 0
+---
+
 # 🎯 Objetivos del proyecto
 
 ## <mark style="color:$warning;">**Introducción**</mark>

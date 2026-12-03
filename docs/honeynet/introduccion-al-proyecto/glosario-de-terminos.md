@@ -1,3 +1,8 @@
+---
+cover: ../../.gitbook/assets/06-Glosario-de-terminos.png
+coverY: 0
+---
+
 # 🏷️ Glosario de términos
 
 ## <mark style="color:$warning;">**Introducción**</mark>
