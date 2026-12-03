@@ -1,5 +1,5 @@
 ---
-cover: ../../.gitbook/assets/01-HoneyNet.png
+cover: ../../.gitbook/assets/02-Introduccion-al-proyecto.png
 coverY: 0
 ---
 
