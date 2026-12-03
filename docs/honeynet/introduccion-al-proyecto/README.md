@@ -1,5 +1,5 @@
 ---
-cover: ../../.gitbook/assets/Gemini_Generated_Image_qmi44gqmi44gqmi4.jpg
+cover: ../../.gitbook/assets/01-HoneyNet.png
 coverY: 0
 ---
 
