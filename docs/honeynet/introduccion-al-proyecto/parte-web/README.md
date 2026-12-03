@@ -1,3 +1,8 @@
+---
+cover: ../../../.gitbook/assets/12-Parte-Web.png
+coverY: 0
+---
+
 # 📄 Parte Web
 
 ## <mark style="color:$warning;">**Introducción**</mark>

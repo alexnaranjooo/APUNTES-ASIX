@@ -2,6 +2,8 @@
 description: >-
   Diseño de la web de la empresa: funcionalidades, mapa del sitio, mockup en
   Figma, navegabilidad, pruebas y webgrafía. Alex Naranjo y David Álvarez.
+cover: ../../../.gitbook/assets/13-Diseno-y-plan-de-produccion.png
+coverY: 0
 ---
 
 # Diseño y plan de producción

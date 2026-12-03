@@ -1,3 +1,8 @@
+---
+cover: ../../../.gitbook/assets/14-Arquitectura-del-software.png
+coverY: 0
+---
+
 # 💽 Arquitectura del software
 
 ## <mark style="color:$warning;">**Objetivo de esta sección**</mark>
