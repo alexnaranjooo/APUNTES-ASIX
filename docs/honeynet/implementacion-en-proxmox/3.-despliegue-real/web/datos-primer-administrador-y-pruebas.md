@@ -22,10 +22,6 @@ mariadb -t -u root < /root/datos_web.sql
 
 Al terminar, el propio script muestra los planes con sus características y los sectores.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-datos-web: la salida del script con planes y sectores.
-{% endhint %}
-
 Después se abren `/sectores` y `/planes` en el navegador: deben salir los cuatro sectores (Pymes, Sanidad, Finanzas e Industria) y los tres planes (Esencial, Profesional y Empresa) con sus características, y no el aviso de que no se han podido cargar.
 
 ## <mark style="color:$warning;">**Crear el primer administrador**</mark>
@@ -37,10 +33,6 @@ php /var/www/honeynet.lan/app/bin/crear-admin.php
 ```
 
 Pide usuario, email y contraseña (mínimo 12 caracteres), y la contraseña se teclea dos veces. No se ven caracteres al escribir.
-
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-crear-admin: el script terminando con el mensaje de administrador creado (sin mostrar la contraseña).
-{% endhint %}
 
 ## <mark style="color:$warning;">**Pruebas desde el navegador**</mark>
 
@@ -55,31 +47,19 @@ Desde `vm-cliente` se abre la web por la IP del contenedor (`https://10.0.60.10`
 | Mensajes → el de prueba              | Aparece como «Nuevo»; se puede pasar a «Respondido»        |
 | Planes y Usuarios                    | Salen los planes y el administrador como «Activa»          |
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-portada: la portada en el navegador de `vm-cliente`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/05-portada.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-contacto-enviado: el formulario con el aviso de mensaje enviado.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/05-contacto-enviado.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-admin-mensajes: el panel de mensajes con el mensaje de prueba.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/05-admin-mensajes-respondido.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-admin-planes: la lista de planes del panel.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/05-admin-mensajes (1).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Prueba del bloqueo de cuenta**</mark>
 
 Es la defensa que más luce en la memoria. En una ventana privada se intenta entrar 5 veces con una contraseña incorrecta contra el administrador. Un trigger de la base de datos bloquea la cuenta al quinto fallo en 15 minutos, **aunque después se escriba la contraseña buena**. Desde otra sesión, el panel de Usuarios la muestra como «Bloqueada» y tiene el botón Desbloquear.
 
 El login nunca dice si falló el usuario o la contraseña: el mensaje es siempre el mismo, y si el usuario no existe se hace igualmente una comprobación falsa para que el tiempo de respuesta no lo delate.
-
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 05-bloqueo: el panel de Usuarios con la cuenta bloqueada y el botón Desbloquear.
-{% endhint %}
 
 ## <mark style="color:$warning;">**Otras protecciones del formulario**</mark>
 

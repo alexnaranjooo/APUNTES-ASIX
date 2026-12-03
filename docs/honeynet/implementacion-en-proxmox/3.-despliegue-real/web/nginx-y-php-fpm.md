@@ -19,9 +19,7 @@ systemctl status nginx php8.4-fpm --no-pager
 * `php8.4-mysql` es el driver para hablar con MariaDB.
 * `php8.4-mbstring` hace falta para validar la longitud de los textos en los formularios. Si falta, el formulario de contacto y el panel dan error.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 04-versiones-servicios: versiones y los dos servicios `active (running)`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/04-nginx-config.png" alt=""><figcaption></figcaption></figure>
 
 ## <mark style="color:$warning;">**El sitio de nginx**</mark>
 
@@ -96,9 +94,9 @@ nginx -t && systemctl reload nginx
 systemctl restart php8.4-fpm
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 04-nginx-config: `nginx -t` con `syntax is ok` y `test is successful`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/04-nginx-config (1).png" alt=""><figcaption></figcaption></figure>
+
+
 
 {% hint style="warning" %}
 Si nginx da error `duplicate default server`, es que ya hay otro sitio con `default_server` en `sites-enabled`. Se deja solo uno.
@@ -108,6 +106,7 @@ Si nginx da error `duplicate default server`, es que ya hay otro sitio con `defa
 
 Desde el propio contenedor se comprueba que la página de inicio responde `200` y que una ruta que no existe responde `404`. Se abre cada una en el navegador o se prueba con el cliente de línea de comandos de la propia web.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 04-rutas-y-cabeceras: la web abierta en el navegador y una ruta inexistente mostrando la página 404.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/04-rutas-y-cabeceras (1).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../../.gitbook/assets/04-versiones-servicios.png" alt=""><figcaption></figcaption></figure>
+

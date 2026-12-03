@@ -53,9 +53,9 @@ Desde PowerShell en el PC (no desde la consola de Proxmox):
 scp web-honeynet.zip root@192.168.135.24:/root/
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 03-scp-web: el `scp` terminado en PowerShell.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/03-scp-web (2).png" alt=""><figcaption></figcaption></figure>
+
+
 
 ### <mark style="color:$warning;">**Paso 2: de Proxmox al contenedor**</mark>
 
@@ -77,9 +77,9 @@ ls -R /var/www/honeynet.lan | head -n 30
 
 Debe salir `honeynet.lan` con `public/`, `app/` y `config/`.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 03-web-archivos: el `ls` con la estructura de carpetas ya en `ct-web`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/03-web-archivos.png" alt=""><figcaption></figcaption></figure>
+
+
 
 ### <mark style="color:$warning;">**Paso 4: credenciales de la base de datos**</mark>
 
@@ -105,9 +105,7 @@ chmod -R u=rwX,g=rX,o= /var/www/honeynet.lan
 chmod 640 /var/www/honeynet.lan/config/db.php
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — 03-web-permisos: `ls -la` de la carpeta y de `config/` con los permisos.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/03-web-permisos.png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Comprobar la conexión con ct-db**</mark>
 
