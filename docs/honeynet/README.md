@@ -1,6 +1,6 @@
 ---
 description: Hecho por Álex Naranjo Blázquez y David Álvarez Fernández
-cover: ../.gitbook/assets/01-HoneyNet.png
+cover: ../.gitbook/assets/01-HoneyNet (1).png
 coverY: 0
 layout:
   width: default
