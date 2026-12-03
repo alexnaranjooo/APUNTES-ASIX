@@ -1,12 +1,12 @@
 ---
 description: Hecho por Álex Naranjo Blázquez y David Álvarez Fernández
-cover: ../.gitbook/assets/image (16).png
+cover: ../.gitbook/assets/01-HoneyNet.png
 coverY: 0
 layout:
   width: default
   cover:
     visible: true
-    size: hero
+    size: full
     mask: none
   title:
     visible: true
@@ -35,7 +35,7 @@ Este repositorio de Gitbook, es un repositorio orientado a mi proyecto del segun
 {% hint style="info" %}
 **Estado actual del proyecto**: en desarrollo activo
 
-**Fase**: F0 — Profundización y F1 — Instalación de Proxmox (en curso)
+**Fase**: F4 - En proceso
 {% endhint %}
 
 En el repositorio se incluirá la memoria del proyecto, junto a todos los aspectos y acciones que he ido tomando durante el transcurso del mismo.
