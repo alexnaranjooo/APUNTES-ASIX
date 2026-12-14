@@ -12,15 +12,17 @@ En `ct-db` se instala MariaDB, que escucha solo en su IP interna, y se carga el 
 
 ## <mark style="color:$warning;">**Pruebas con datos de ejemplo**</mark>
 
-Para comprobar que todo funciona se usa el script `honeypot_web_pruebas.sql`. Inventa datos (mensajes, un administrador, intentos de login, planes nuevos) y llama a cada procedimiento y a cada trigger. También lanza a propósito los casos que deben fallar, que son los marcados con `-- error` en el script: un error en esos casos es el resultado correcto.
+Para comprobar que todo funciona se usa el script `pruebas_honeypot_web.sql`. Crea una base temporal, `honeypot_web_test`, con la misma estructura que la real y sus datos de ejemplo, y sobre ella inventa datos (mensajes, un administrador, intentos de login, planes nuevos) y llama a cada procedimiento y a cada trigger. También lanza a propósito los casos que deben fallar, que son los marcados con `-- error` en el script: un error en esos casos es el resultado correcto.
 
-Se ejecuta desde la consola de `ct-db`, fuera de `mysql`, en la carpeta donde esté el script:
+La base real (`honeypot_web`) y los usuarios de la web no se tocan: las pruebas cambian contraseñas, precios y administradores, y eso no se puede hacer sobre los datos de verdad.
+
+Se ejecuta desde la consola de `ct-db`, fuera de `mysql`:
 
 ```bash
-mariadb -t --force -u root < honeypot_web_pruebas.sql | less -S
+stdbuf -oL mariadb -t --force -u root < /root/pruebas_honeypot_web.sql 2>&1 | LESSCHARSET=utf-8 less -S
 ```
 
-`-t` muestra los resultados en tablas, `--force` hace que siga aunque una prueba dé error a propósito y `-S` evita que se parta la línea en las tablas anchas. Se sale de `less` con `q`.
+`-t` muestra los resultados en tablas, `--force` hace que siga aunque una prueba dé error a propósito y `-S` evita que se parta la línea en las tablas anchas. `2>&1` junto con `stdbuf -oL` hace que los errores salgan en su sitio, dentro de cada bloque, y `LESSCHARSET=utf-8` hace que `less` muestre bien los acentos. Se sale de `less` con `q`.
 
 <figure><img src="../../../../.gitbook/assets/image (64).png" alt=""><figcaption></figcaption></figure>
 
@@ -106,16 +108,22 @@ Purgar con menos de 30 días da error. Con 30 días borra el mensaje archivado a
 
 ### <mark style="color:$warning;">**Bloque 13: eventos y permisos**</mark>
 
-Salen los dos eventos programados y los permisos de `web_app` y `web_admin`, que solo tienen `EXECUTE` y algún `SELECT` sobre vistas.
+Salen los dos eventos programados y los permisos de `web_app` y `web_admin`, que solo tienen `EXECUTE` y algún `SELECT` sobre vistas. Los permisos se leen de las tablas de privilegios de MariaDB en lugar de usar `SHOW GRANTS`, porque esa orden enseña también la huella de la contraseña del usuario.
 
 <figure><img src="../../../../.gitbook/assets/image (81).png" alt=""><figcaption></figcaption></figure>
 
-### <mark style="color:$warning;">**Antes y después de las pruebas**</mark>
+### <mark style="color:$warning;">**Después de las pruebas**</mark>
 
-* **Repetirlas:** el anti-spam recuerda los teléfonos de la ejecución anterior durante 10 minutos, así que hay que esperar o limpiar antes.
-* **Los datos de prueba no se quedan:** el script crea un administrador `admin` con un hash inventado. Antes de exponer la web hay que volver a dejar la base limpia.
-* **Limpiar:** recargar `honeypot_web.sql` borra la base y la recrea con sus datos de ejemplo originales.
+* **Repetirlas:** el anti-spam recuerda los teléfonos de la ejecución anterior durante 10 minutos, pero como cada ejecución parte de una base temporal nueva, se pueden repetir sin esperar ni limpiar.
+* **Los datos de prueba no se quedan en la base real:** viven solo en `honeypot_web_test`. Se borra al terminar.
+* **No recargar `honeypot_web.sql` sobre la base real:** borra la base y también recrea los usuarios `web_app` y `web_admin` con contraseñas de relleno, y la web dejaría de conectar.
+
+Para borrar la base temporal y comprobar que la real sigue intacta:
 
 ```bash
-mariadb -u root < honeypot_web.sql
+mariadb -e "DROP DATABASE honeypot_web_test;"
+mariadb -e "SHOW DATABASES;"
+mariadb honeypot_web -e "SELECT (SELECT COUNT(*) FROM usuarios) AS usuarios, (SELECT COUNT(*) FROM mensajes_contacto) AS mensajes, (SELECT COUNT(*) FROM planes) AS planes, (SELECT COUNT(*) FROM caracteristicas) AS caracteristicas;"
 ```
+
+La lista de bases no debe incluir `honeypot_web_test`, y los contadores deben ser los mismos que antes de empezar.
