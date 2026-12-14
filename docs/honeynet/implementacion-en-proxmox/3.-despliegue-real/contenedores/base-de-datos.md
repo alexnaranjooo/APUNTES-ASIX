@@ -22,129 +22,93 @@ mariadb -t --force -u root < honeypot_web_pruebas.sql | less -S
 
 `-t` muestra los resultados en tablas, `--force` hace que siga aunque una prueba dé error a propósito y `-S` evita que se parta la línea en las tablas anchas. Se sale de `less` con `q`.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: el comando ejecutado y el principio de la salida.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (64).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 1: zona pública**</mark>
 
 Se llama a `sp_listar_planes` y `sp_listar_sectores`. Deben salir los planes con sus características y los sectores.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 1, planes y sectores.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (65).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../../.gitbook/assets/image (66).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../../.gitbook/assets/image (67).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 2: función del precio anual**</mark>
 
 Se prueba `fn_precio_anual`. Devuelve el precio anual con descuento, y vacío para el plan «a consultar».
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 2, resultado de la función.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (68).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 3: formulario con mensajes correctos**</mark>
 
 Se guardan los dos mensajes y el trigger limpia los espacios sobrantes del nombre.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 3, mensajes guardados.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (69).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 4: formulario con datos incorrectos**</mark>
 
 Deben dar error el mensaje demasiado corto, el teléfono no válido y el plan inexistente.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 4, los tres errores.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (70).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 5: anti-spam**</mark>
 
 Los tres primeros mensajes del mismo teléfono pasan y el cuarto se rechaza.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 5, el cuarto mensaje rechazado.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (71).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 6: alta de administradores**</mark>
 
 El admin se crea con el email normalizado. Una contraseña sin cifrar y un email falso dan error.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 6, alta correcta y los dos errores.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (72).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 7: bloqueo del login**</mark>
 
 Con cuatro fallos el usuario aún entra. Con el quinto la cuenta se bloquea. Al desbloquearla se puede entrar y se anota el último acceso.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 7, el bloqueo tras el quinto fallo.
-{% endhint %}
-
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 7, la cuenta desbloqueada y el acceso correcto.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (73).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 8: panel de administración**</mark>
 
 Los mensajes cambian de estado y se anota quién y cuándo. Un mensaje que no existe da error. Salen las estadísticas.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 8, cambio de estado y estadísticas.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (74).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../../.gitbook/assets/image (75).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 9: gestión de planes**</mark>
 
 Se crea un plan, se le asocian características y se cambian los precios, con su historial. Borrar un plan, usar uno desactivado o cambiar el precio de uno que no existe dan error.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 9, el historial de precios.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (76).png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 9, el error al borrar un plan.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (77).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 10: último administrador**</mark>
 
 Desactivarlo y borrarlo dan error.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 10, los dos errores.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (78).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 11: contraseñas y auditoría**</mark>
 
 El cambio con un hash válido funciona y con texto plano da error. La auditoría lista los cambios.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 11, el error con texto plano.
-{% endhint %}
-
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 11, las tablas de auditoría.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (79).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 12: mantenimiento**</mark>
 
 Purgar con menos de 30 días da error. Con 30 días borra el mensaje archivado antiguo.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 12, el error y la purga correcta.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (80).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Bloque 13: eventos y permisos**</mark>
 
 Salen los dos eventos programados y los permisos de `web_app` y `web_admin`, que solo tienen `EXECUTE` y algún `SELECT` sobre vistas.
 
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 13, los eventos.
-{% endhint %}
-
-{% hint style="info" %}
-CAPTURA PENDIENTE: bloque 13, los permisos de `web_app` y `web_admin`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (81).png" alt=""><figcaption></figcaption></figure>
 
 ### <mark style="color:$warning;">**Antes y después de las pruebas**</mark>
 
