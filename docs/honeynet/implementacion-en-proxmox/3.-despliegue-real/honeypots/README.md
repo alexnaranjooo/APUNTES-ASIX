@@ -1,7 +1,7 @@
 ---
 description: >-
   Resumen de la Fase 4: la VM de honeypots en la DMZ con Cowrie, Dionaea y DVWA,
-  cómo se aísla y qué se probó. Las dos páginas de detalle cuelgan de esta.
+  cómo se aísla y qué se probó. Las tres páginas de detalle cuelgan de esta.
 ---
 
 # Honeypots
@@ -11,6 +11,12 @@ description: >-
 Montar la parte de **señuelos** del proyecto: una VM en la DMZ con tres honeypots en Docker (Cowrie, Dionaea y DVWA), que se puedan atacar sin que el atacante llegue a ninguna otra red, y comprobar que **registran** lo que les hacen.
 
 La Fase 4 se hizo en una sola jornada, paso a paso, y queda cerrada y verificada.
+
+## <mark style="color:$warning;">**Las páginas de esta sección**</mark>
+
+* [La VM y la red de la DMZ](la-vm-y-la-red-de-la-dmz.md): todo lo que no es Docker. La VM, su IP fija y la apertura y el cierre de internet.
+* [Docker y los honeypots](docker-y-los-honeypots.md): por qué Docker dentro de una VM, la instalación, las imágenes, el `docker-compose.yml` y las pruebas en local.
+* [Reglas y pruebas de los honeypots](reglas-y-pruebas-de-los-honeypots.md): las reglas de pfSense, Suricata, las pruebas de ataque, las limitaciones y los problemas encontrados.
 
 ## <mark style="color:$warning;">**Qué se despliega**</mark>
 

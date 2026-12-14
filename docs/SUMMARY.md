@@ -71,6 +71,7 @@
         * [Actualizar la web](honeynet/implementacion-en-proxmox/3.-despliegue-real/web/actualizar-la-web.md)
         * [Problemas de la web y soluciones](honeynet/implementacion-en-proxmox/3.-despliegue-real/web/problemas-de-la-web-y-soluciones.md)
       * [Honeypots](honeynet/implementacion-en-proxmox/3.-despliegue-real/honeypots/README.md)
-        * [Honeypots en la DMZ](honeynet/implementacion-en-proxmox/3.-despliegue-real/honeypots/honeypots-en-la-dmz.md)
+        * [La VM y la red de la DMZ](honeynet/implementacion-en-proxmox/3.-despliegue-real/honeypots/la-vm-y-la-red-de-la-dmz.md)
+        * [Docker y los honeypots](honeynet/implementacion-en-proxmox/3.-despliegue-real/honeypots/docker-y-los-honeypots.md)
         * [Reglas y pruebas de los honeypots](honeynet/implementacion-en-proxmox/3.-despliegue-real/honeypots/reglas-y-pruebas-de-los-honeypots.md)
       * [Prueba de punta a punta y problemas](honeynet/implementacion-en-proxmox/3.-despliegue-real/prueba-de-punta-a-punta-y-problemas.md)
