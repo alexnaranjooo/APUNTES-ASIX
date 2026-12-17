@@ -64,6 +64,7 @@
         * [Contenedores ct-db y ct-web](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/contenedores-ct-db-y-ct-web.md)
         * [Base de datos](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/base-de-datos.md)
         * [Copias de seguridad con ct-backup](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/copias-de-seguridad-con-ct-backup.md)
+        * [Copias cifradas con Restic y Backblaze B2 (3-2-1)](honeynet/implementacion-en-proxmox/3.-despliegue-real/contenedores/copias-cifradas-con-restic-y-backblaze-b2-3-2-1.md)
       * [Web](honeynet/implementacion-en-proxmox/3.-despliegue-real/web/README.md)
         * [Estructura y archivos de la web](honeynet/implementacion-en-proxmox/3.-despliegue-real/web/estructura-y-archivos-de-la-web.md)
         * [nginx y PHP-FPM](honeynet/implementacion-en-proxmox/3.-despliegue-real/web/nginx-y-php-fpm.md)
