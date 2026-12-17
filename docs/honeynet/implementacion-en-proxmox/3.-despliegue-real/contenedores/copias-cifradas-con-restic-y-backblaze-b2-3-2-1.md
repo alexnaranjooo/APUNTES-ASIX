@@ -76,13 +76,9 @@ du -sh /srv/backups/*
 
 El cron `pull-backups` lanza el script a las 03:00 y deja una carpeta por servidor en `/srv/backups`: `ct-db` (unos 260 KB) y `ct-web` (unos 3,2 MB).
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `01-cron-pull-backups`: listado de `/etc/cron.d` donde aparece `pull-backups`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/01-cron-pull-backups.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `02-srv-backups-contenido`: el cron, `ls -la /srv/backups` y el tamaño de cada carpeta.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/02-srv-backups-contenido.png" alt=""><figcaption></figcaption></figure>
 
 ***
 
@@ -95,9 +91,7 @@ apt update && apt install -y restic
 restic version
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `03-restic-version`: salida de `restic version` (0.18.0).
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/03-restic-version.png" alt=""><figcaption></figcaption></figure>
 
 ## **3.&#x20;**<mark style="color:$warning;">**La contraseña del repositorio**</mark>
 
@@ -115,9 +109,9 @@ ls -l /root/.restic/pass
 
 El `ls -l` debe mostrar `-rw-------`.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `04-password-permisos`: los comandos y el `ls -l` con permisos `-rw-------`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/04-password-permisos.png" alt=""><figcaption></figcaption></figure>
+
+
 
 ## **4.&#x20;**<mark style="color:$warning;">**Inicializar el repositorio local (copia 2)**</mark>
 
@@ -129,9 +123,7 @@ restic init --repo /srv/restic/local --password-file /root/.restic/pass
 
 `restic init` crea el repositorio y genera la clave de cifrado AES-256, protegida con la contraseña.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `05-restic-init-local`: espacio libre y mensaje `created restic repository`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/05-restic-init-local.png" alt=""><figcaption></figcaption></figure>
 
 ## **5.&#x20;**<mark style="color:$warning;">**Primera copia completa**</mark>
 
@@ -141,9 +133,7 @@ restic -r /srv/restic/local --password-file /root/.restic/pass backup /srv/backu
 
 Procesa 64 ficheros (3,3 MiB) y añade solo unos 493 KiB al repositorio, porque Restic ya comprime y deduplica desde la primera copia.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `06-primera-copia-completa`: salida del `backup` con el ID del snapshot.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/06-primera-copia-completa.png" alt=""><figcaption></figcaption></figure>
 
 ## **6.&#x20;**<mark style="color:$warning;">**Cambio simulado y deduplicación**</mark>
 
@@ -157,9 +147,7 @@ restic -r /srv/restic/local --password-file /root/.restic/pass snapshots
 
 Resultado: `1 new` y `64 unmodified`, con solo **2,369 KiB guardados** frente a los 476 KiB de la primera copia. Es la prueba de que la copia es incremental.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `07-segunda-copia-dedup`: el segundo `backup` (`1 new, 64 unmodified`) y el listado con los dos snapshots.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/07-segunda-copia-dedup.png" alt=""><figcaption></figcaption></figure>
 
 ***
 
@@ -184,13 +172,9 @@ Se guarda en `/usr/local/sbin/proyecto-backup.sh` con permisos `700` y se prueba
 
 La retención borró el snapshot `segunda`: los tres son del mismo día y `--keep-daily` conserva solo el último de cada día. Con una copia al día se irán acumulando 7 diarias, 4 semanales y 6 mensuales.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `08-script-ejecucion-backup-retencion`: inicio de la ejecución con el snapshot nuevo y la política de retención.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/08-script-ejecucion-backup-retencion.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `09-script-ejecucion-check`: final de la ejecución con `no errors were found`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/09-script-ejecucion-check.png" alt=""><figcaption></figcaption></figure>
 
 ## **8.&#x20;**<mark style="color:$warning;">**El timer de systemd**</mark>
 
@@ -227,9 +211,7 @@ systemctl enable --now proyecto-backup.timer
 systemctl list-timers proyecto-backup.timer --no-pager
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `10-timer-list-timers`: `list-timers` con la próxima ejecución a las 04:00.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/10-timer-list-timers.png" alt=""><figcaption></figcaption></figure>
 
 ***
 
@@ -248,9 +230,7 @@ ls -la /tmp/restore_test/srv/backups/ct-db
 
 Se recuperan 35 ficheros (244 KiB) desde el último snapshot, con los volcados diarios de la base de datos.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `11-restore-en-tmp`: borrado, restauración (`Restored 35 / 33 files/dirs`) y listado de la carpeta restaurada.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/11-restore-en-tmp.png" alt=""><figcaption></figcaption></figure>
 
 ## **10.&#x20;**<mark style="color:$warning;">**Validar la integridad y devolver los datos**</mark>
 
@@ -265,13 +245,11 @@ ls /srv/backups
 
 Sale `volcados OK` y `no errors were found`.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `12-integridad-check`: `gzip -t` y `restic check` sin errores.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/12-integridad-check.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `13-copia-de-vuelta`: `cp -a` y `ls /srv/backups` con `ct-db` y `ct-web`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/13-copia-de-vuelta.png" alt=""><figcaption></figcaption></figure>
+
+
 
 Para terminar se limpian los restos de las pruebas:
 
@@ -282,7 +260,7 @@ rm -f /srv/backups/ct-web/prueba-cambio.txt
 
 ***
 
-## <mark style="color:$warning;">**Fase 5: copia fuera de sitio en Backblaze B2**</mark>
+## <mark style="color:$warning;">**Fase 5: copia fuera de sitio en Backblaze**</mark>
 
 ## **11.&#x20;**<mark style="color:$warning;">**Crear el bucket**</mark>
 
@@ -297,17 +275,13 @@ En _B2 Cloud Storage → Buckets → Crear un Bucket_:
 | Cifrado por defecto   | El que viene                                                                  |
 | Object Lock           | Desactivado: con él, `restic forget --prune` no podría borrar copias antiguas |
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `14-b2-bucket-creado`: el bucket en la lista, privado y con Object Lock desactivado.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/14-b2-bucket-creado (1).png" alt=""><figcaption></figcaption></figure>
 
 ## **12.&#x20;**<mark style="color:$warning;">**Ciclo de vida del bucket**</mark>
 
 Cuando Restic borra copias viejas con `forget --prune`, B2 por defecto no las elimina, solo las oculta, y ocupan espacio. En _Configuración del ciclo de vida_ se elige **Keep only the last version of the file**.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `15-b2-ciclo-de-vida`: el bucket con _Keep only the last version_.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/15-b2-ciclo-de-vida (3).png" alt=""><figcaption></figcaption></figure>
 
 ## **13.&#x20;**<mark style="color:$warning;">**Clave de acceso limitada al bucket**</mark>
 
@@ -326,9 +300,9 @@ En _Application Keys → Add a New Application Key_:
 La _applicationKey_ solo se muestra una vez al crear la clave. No se captura ni se copia en ningún documento: se pega directamente en el comando del paso siguiente.
 {% endhint %}
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `16-b2-clave-formulario`: el formulario de la clave **antes** de crearla.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/16-b2-clave-formulario.png" alt=""><figcaption></figcaption></figure>
+
+
 
 ## **14.&#x20;**<mark style="color:$warning;">**Guardar las credenciales en un archivo protegido**</mark>
 
@@ -344,9 +318,7 @@ chmod 600 /root/.restic/b2.env
 ls -l /root/.restic/b2.env
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `17-b2env-permisos`: los comandos y el `ls -l` con `-rw-------`. La línea de la applicationKey debe verse vacía.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/17-b2env-permisos.png" alt=""><figcaption></figcaption></figure>
 
 ## **15.&#x20;**<mark style="color:$warning;">**Crear el repositorio en B2 (copia 3)**</mark>
 
@@ -357,9 +329,7 @@ source /root/.restic/b2.env
 restic -r b2:honeynet-backups-2027:restic --password-file /root/.restic/pass init --from-repo /srv/restic/local --from-password-file /root/.restic/pass --copy-chunker-params
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `18-b2-init-repositorio`: mensaje `created restic repository … at b2:honeynet-backups-2027:restic`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/18-b2-init-repositorio.png" alt=""><figcaption></figcaption></figure>
 
 ## **16.&#x20;**<mark style="color:$warning;">**Copiar los snapshots a B2**</mark>
 
@@ -370,9 +340,7 @@ restic -r b2:honeynet-backups-2027:restic --password-file /root/.restic/pass cop
 restic -r b2:honeynet-backups-2027:restic --password-file /root/.restic/pass snapshots
 ```
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `19-b2-copy-snapshots`: la copia de los snapshots y el listado desde B2.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/19-b2-copy-snapshots.png" alt=""><figcaption></figcaption></figure>
 
 ## **17.&#x20;**<mark style="color:$warning;">**Meter B2 en el script automático**</mark>
 
@@ -409,13 +377,9 @@ systemctl status proyecto-backup.service --no-pager
 
 Debe salir `status=0/SUCCESS`, `Active: inactive (dead)` y `Triggered by: proyecto-backup.timer`.
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `23-systemd-status-ok`: el `status` del servicio con `status=0/SUCCESS`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/23-systemd-status-ok.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `24-snapshots-finales-local-y-b2`: `restic snapshots` del repositorio local y del de B2 con los mismos snapshots. Esta no está hecha todavía: se saca al final.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/image (82).png" alt=""><figcaption></figcaption></figure>
 
 ***
 
@@ -453,14 +417,8 @@ Debe salir `status=0/SUCCESS`, `Active: inactive (dead)` y `Triggered by: proyec
 | El snapshot `segunda` desaparece al ejecutar el script                          | `--keep-daily 7` conserva un solo snapshot por día                                                                                                    | Es lo esperado: con una copia diaria no pasa                                                                                                                            |
 | Tras restaurar salen "32 changed" en la siguiente copia                         | La restauración cambió la fecha de modificación de los ficheros, no su contenido                                                                      | Es normal: solo se guardan unos 3 KiB nuevos                                                                                                                            |
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `20-systemd-fallo-start`: el error al arrancar el servicio.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/20-systemd-fallo-start.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `21-systemd-journal-exec-format`: `journalctl` con `Exec format error`.
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/21-systemd-journal-exec-format.png" alt=""><figcaption></figcaption></figure>
 
-{% hint style="info" %}
-**CAPTURA PENDIENTE** — `22-shebang-linea-vacia`: la primera línea del script vacía (`head -1 | cat -A` muestra solo `$`).
-{% endhint %}
+<figure><img src="../../../../.gitbook/assets/22-shebang-linea-vacia.png" alt=""><figcaption></figcaption></figure>
